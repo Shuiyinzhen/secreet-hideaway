@@ -1,0 +1,883 @@
+/* =========================================================
+   阶段 1：主屏幕外壳 / Dock / 两页滑动 / APP 模式
+   说明：只新增主屏幕与 APP 外层样式，不改聊天/字卡核心样式。
+   ========================================================= */
+
+:root {
+    --home-dock-height: 74px;
+    --home-topbar-height: 50px;
+    --home-page-padding: 22px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* ---------- 主屏幕容器 ---------- */
+
+.home-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    background:
+        radial-gradient(90% 55% at 12% 0%, rgba(var(--accent-color-rgb, 197, 164, 126), 0.18), transparent 62%),
+        radial-gradient(80% 50% at 95% 12%, rgba(var(--accent-color-rgb, 197, 164, 126), 0.12), transparent 60%),
+        linear-gradient(180deg, var(--primary-bg) 0%, var(--secondary-bg) 100%);
+    color: var(--text-primary);
+    height: 100vh;
+    height: 100dvh;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(1.01);
+    transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+body.home-mode .home-screen {
+    display: flex;
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+}
+
+.home-screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 20% 18%, rgba(255, 255, 255, 0.42) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 72% 24%, rgba(255, 255, 255, 0.3) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 42% 8%, rgba(255, 255, 255, 0.26) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 88% 42%, rgba(255, 255, 255, 0.22) 0 1px, transparent 1.6px);
+    opacity: 0.7;
+}
+
+html[data-theme="dark"] .home-screen {
+    background:
+        radial-gradient(90% 55% at 12% 0%, rgba(var(--accent-color-rgb, 197, 164, 126), 0.16), transparent 62%),
+        radial-gradient(80% 50% at 95% 12%, rgba(var(--accent-color-rgb, 197, 164, 126), 0.1), transparent 60%),
+        linear-gradient(180deg, #101010 0%, #171717 100%);
+}
+
+/* 引导期间先让原聊天页露出来，避免高亮到被主屏幕遮住的元素 */
+body.tour-active .home-screen {
+    display: none !important;
+}
+
+/* ---------- 横向两页 ---------- */
+
+.home-pages {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.home-pages::-webkit-scrollbar {
+    display: none;
+}
+
+.home-page {
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+.home-page-inner {
+    width: 100%;
+    max-width: 560px;
+    min-height: 100%;
+    margin: 0 auto;
+    padding: calc(env(safe-area-inset-top, 0px) + 22px) var(--home-page-padding) 26px;
+    display: flex;
+    flex-direction: column;
+}
+
+.home-page-head {
+    margin-bottom: 18px;
+    flex-shrink: 0;
+}
+
+.home-page-kicker {
+    font-size: 10px;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--accent-color);
+    opacity: 0.78;
+}
+
+.home-page-title {
+    margin-top: 5px;
+    font-size: clamp(23px, 7vw, 31px);
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--text-primary);
+}
+
+.home-page-title small {
+    display: block;
+    margin-top: 5px;
+    font-size: 12px;
+    line-height: 1.6;
+    font-weight: 400;
+    letter-spacing: 0.3px;
+    color: var(--text-secondary);
+}
+
+/* ---------- 桌面纪念日组件 ---------- */
+
+.home-anniversary-card {
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    width: 100%;
+    min-height: 216px;
+    margin-bottom: 22px;
+    padding: 18px 19px 17px;
+    border: 1px solid rgba(var(--accent-color-rgb, 197, 164, 126), 0.3);
+    border-radius: 24px;
+    background:
+        linear-gradient(145deg, rgba(var(--accent-color-rgb, 197, 164, 126), 0.2), rgba(var(--accent-color-rgb, 197, 164, 126), 0.05) 60%),
+        var(--secondary-bg);
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.08);
+    color: var(--text-primary);
+}
+
+.home-anniversary-card::after {
+    content: "";
+    position: absolute;
+    right: -52px;
+    bottom: -68px;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    border: 1px solid rgba(var(--accent-color-rgb, 197, 164, 126), 0.22);
+    box-shadow: 0 0 0 24px rgba(var(--accent-color-rgb, 197, 164, 126), 0.05);
+    pointer-events: none;
+}
+
+.home-anniversary-glow {
+    position: absolute;
+    top: -70px;
+    left: -40px;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: rgba(var(--accent-color-rgb, 197, 164, 126), 0.2);
+    filter: blur(34px);
+    pointer-events: none;
+}
+
+.home-anniversary-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.home-anniversary-label {
+    font-size: 9px;
+    letter-spacing: 2.4px;
+    font-weight: 700;
+    color: var(--accent-color);
+    opacity: 0.9;
+}
+
+.home-widget-edit {
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(var(--accent-color-rgb, 197, 164, 126), 0.28);
+    border-radius: 50%;
+    background: rgba(var(--secondary-bg-rgb, 255, 255, 255), 0.62);
+    color: var(--accent-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.home-widget-edit:active {
+    transform: scale(0.92);
+}
+
+#home-anniversary-view {
+    position: relative;
+    z-index: 1;
+}
+
+.home-anniversary-days-row {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    margin-top: 10px;
+}
+
+#home-anniversary-days {
+    font-size: clamp(46px, 15vw, 62px);
+    line-height: 0.98;
+    font-weight: 700;
+    letter-spacing: -1px;
+    color: var(--accent-color);
+    font-variant-numeric: tabular-nums;
+}
+
+.home-anniversary-days-unit {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-color);
+    opacity: 0.8;
+}
+
+.home-anniversary-caption {
+    margin-top: 3px;
+    font-size: 11px;
+    letter-spacing: 1.3px;
+    color: var(--text-secondary);
+}
+
+#home-anniversary-name {
+    margin-top: 11px;
+    font-size: 17px;
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    overflow-wrap: anywhere;
+}
+
+#home-anniversary-text {
+    margin-top: 5px;
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.home-anniversary-date {
+    margin-top: 12px;
+    font-size: 10px;
+    letter-spacing: 1.6px;
+    color: var(--text-secondary);
+    opacity: 0.72;
+}
+
+/* 编辑表单 */
+
+.home-anniversary-form {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 12px;
+}
+
+.home-anniversary-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+}
+
+.home-anniversary-form input,
+.home-anniversary-form textarea {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 11px;
+    padding: 9px 11px;
+    background: rgba(var(--secondary-bg-rgb, 255, 255, 255), 0.86);
+    color: var(--text-primary);
+    font-family: var(--font-family);
+    font-size: 13px;
+    line-height: 1.5;
+    outline: none;
+}
+
+html[data-theme="dark"] .home-anniversary-form input,
+html[data-theme="dark"] .home-anniversary-form textarea {
+    background: rgba(20, 20, 20, 0.82);
+}
+
+.home-anniversary-form textarea {
+    min-height: 56px;
+    max-height: 110px;
+    resize: vertical;
+}
+
+.home-anniversary-form input:focus,
+.home-anniversary-form textarea:focus {
+    border-color: var(--accent-color);
+}
+
+.home-anniversary-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.home-anniversary-form-actions button {
+    border-radius: 10px;
+    padding: 8px 15px;
+    font-family: var(--font-family);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.home-anniversary-cancel {
+    border: 1px solid var(--border-color);
+    background: transparent;
+    color: var(--text-secondary);
+}
+
+.home-anniversary-save {
+    border: 1px solid var(--accent-color);
+    background: var(--accent-color);
+    color: var(--message-sent-text, #fff);
+    font-weight: 700;
+}
+
+/* ---------- 图标区 ---------- */
+
+.home-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 2px 11px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.home-section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border-color), transparent);
+}
+
+.home-app-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 12px;
+    width: 100%;
+}
+
+.home-app-icon {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-primary);
+    font-family: var(--font-family);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.home-app-icon-art {
+    position: relative;
+    width: 62px;
+    height: 62px;
+    border-radius: 19px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 24px;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.home-app-icon-art::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    pointer-events: none;
+}
+
+.home-app-icon:active .home-app-icon-art {
+    transform: scale(0.92);
+    box-shadow: 0 5px 13px rgba(0, 0, 0, 0.14);
+}
+
+.home-app-icon-name {
+    max-width: 100%;
+    font-size: 11px;
+    line-height: 1.35;
+    text-align: center;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.home-app-music .home-app-icon-art {
+    background: linear-gradient(145deg, #ffb199 0%, #ff6b6b 100%);
+}
+
+.home-app-mood .home-app-icon-art {
+    background: linear-gradient(145deg, #9fd8f4 0%, #4d96ff 100%);
+}
+
+.home-app-envelope .home-app-icon-art {
+    background: linear-gradient(145deg, #f6b5c8 0%, #b07bdc 100%);
+}
+
+.home-app-stats .home-app-icon-art {
+    background: linear-gradient(145deg, #8ee0c6 0%, #27a98b 100%);
+}
+
+.home-app-data .home-app-icon-art {
+    background: linear-gradient(145deg, #9cbde6 0%, #4a73c8 100%);
+}
+
+.home-app-chat-settings .home-app-icon-art {
+    background: linear-gradient(145deg, #d7bd99 0%, #a2764e 100%);
+}
+
+/* 第二页的面板 */
+
+.home-quiet-card {
+    margin-top: 22px;
+    padding: 15px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    background: rgba(var(--secondary-bg-rgb, 255, 255, 255), 0.56);
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+html[data-theme="dark"] .home-quiet-card {
+    background: rgba(30, 30, 30, 0.5);
+}
+
+/* ---------- 页码点 ---------- */
+
+.home-page-dots {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.home-page-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--border-color);
+    transition: width 0.22s ease, background 0.22s ease;
+}
+
+.home-page-dots span.active {
+    width: 18px;
+    background: var(--accent-color);
+}
+
+/* ---------- Dock ---------- */
+
+.home-dock {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 4px;
+    margin: 0 14px;
+    padding: 9px 8px calc(9px + env(safe-area-inset-bottom, 0px));
+    border: 1px solid rgba(var(--accent-color-rgb, 197, 164, 126), 0.18);
+    border-radius: 25px;
+    background: rgba(var(--secondary-bg-rgb, 255, 255, 255), 0.72);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    margin-bottom: 8px;
+}
+
+html[data-theme="dark"] .home-dock {
+    background: rgba(30, 30, 30, 0.72);
+}
+
+.home-dock-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    min-width: 0;
+    padding: 4px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-secondary);
+    font-family: var(--font-family);
+    font-size: 9px;
+    line-height: 1.2;
+    cursor: pointer;
+    border-radius: 14px;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.home-dock-btn i {
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    background: rgba(var(--accent-color-rgb, 197, 164, 126), 0.13);
+    color: var(--accent-color);
+    transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.home-dock-btn:active i {
+    transform: scale(0.9);
+    background: rgba(var(--accent-color-rgb, 197, 164, 126), 0.22);
+}
+
+/* ---------- APP 顶栏 ---------- */
+
+.app-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 6000;
+    height: calc(var(--home-topbar-height) + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(var(--secondary-bg-rgb, 255, 255, 255), 0.86);
+    border-bottom: 1px solid var(--border-color);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+html[data-theme="dark"] .app-topbar {
+    background: rgba(24, 24, 24, 0.88);
+}
+
+.app-topbar-back {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--accent-color);
+    font-family: var(--font-family);
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 8px 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.app-topbar-back i {
+    font-size: 14px;
+}
+
+.app-topbar-title {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.app-topbar-spacer {
+    width: 67px;
+    flex-shrink: 0;
+}
+
+/* ---------- 主屏幕/APP 模式切换 ---------- */
+
+body.app-mode .home-screen {
+    display: none !important;
+}
+
+body.app-mode #app-topbar {
+    display: flex;
+}
+
+/* 聊天 APP：顶栏盖在 header 上方，给 header 让出位置 */
+body.app-mode.app-chat .header {
+    padding-top: calc(env(safe-area-inset-top, 0px) + var(--home-topbar-height));
+}
+
+/* 非聊天 APP：原聊天界面留在 modal 背后，不需要额外处理 */
+body.app-mode:not(.app-chat) .header,
+body.app-mode:not(.app-chat) .main-chat-area,
+body.app-mode:not(.app-chat) .input-area-wrapper {
+    pointer-events: none;
+}
+
+/* ---------- 全屏 modal APP ---------- */
+
+body.app-mode .modal.app-modal {
+    align-items: stretch;
+    justify-content: stretch;
+    padding: 0;
+    background: var(--primary-bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+body.app-mode .modal.app-modal .modal-content {
+    width: 100% !important;
+    max-width: none !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    border-left: 0;
+    border-right: 0;
+    padding-top: calc(env(safe-area-inset-top, 0px) + var(--home-topbar-height) + 14px) !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+}
+
+body.app-mode .modal.app-modal .modal-content > .modal-title:first-child {
+    margin-top: 0;
+}
+
+/* 这些模块在 styles.css 里用 ID 选择了 .modal-content，需要等优先级覆盖。 */
+body.app-mode #data-modal.app-modal,
+body.app-mode #chat-modal.app-modal,
+body.app-mode #envelope-modal.app-modal,
+body.app-mode #custom-replies-modal.app-modal,
+body.app-mode #mood-modal.app-modal,
+body.app-mode #stats-modal.app-modal,
+body.app-mode #appearance-modal.app-modal {
+    align-items: stretch !important;
+    justify-content: stretch !important;
+}
+
+body.app-mode #data-modal.app-modal .modal-content,
+body.app-mode #chat-modal.app-modal .modal-content,
+body.app-mode #envelope-modal.app-modal .modal-content,
+body.app-mode #custom-replies-modal.app-modal .modal-content,
+body.app-mode #mood-modal.app-modal .modal-content,
+body.app-mode #stats-modal.app-modal .modal-content,
+body.app-mode #appearance-modal.app-modal .modal-content {
+    width: 100% !important;
+    max-width: none !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    padding-top: calc(env(safe-area-inset-top, 0px) + var(--home-topbar-height) + 14px) !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    transform: none !important;
+    opacity: 1 !important;
+    animation: none !important;
+}
+
+body.app-mode #data-modal.app-modal {
+    background: var(--primary-bg) !important;
+}
+
+/* 数据管理自带顶栏；APP 模式下用统一顶栏，避免双顶栏。 */
+body.app-mode #data-modal.app-modal .dm-topbar {
+    display: none !important;
+}
+
+/* ---------- 音乐 APP 模式 ---------- */
+
+body.home-mode #player:not(.app-mode),
+body.app-mode:not(.app-chat) #player:not(.app-mode) {
+    display: none !important;
+}
+
+body.app-mode #player.app-mode {
+    display: flex !important;
+    flex-direction: column;
+    inset: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+    z-index: 2500;
+    cursor: default;
+    touch-action: pan-y;
+    padding-top: calc(env(safe-area-inset-top, 0px) + var(--home-topbar-height));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background:
+        radial-gradient(90% 60% at 20% 0%, rgba(var(--accent-color-rgb, 197, 164, 126), 0.24), transparent 65%),
+        var(--primary-bg);
+}
+
+body.app-mode #player.app-mode .mini-view {
+    display: none !important;
+}
+
+body.app-mode #player.app-mode .minimize-btn {
+    display: none !important;
+}
+
+body.app-mode #player.app-mode .full-view {
+    position: relative !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: none !important;
+    height: 100%;
+    padding: 26px 26px 30px;
+    justify-content: space-between;
+}
+
+body.app-mode #player.app-mode .track-info {
+    margin-top: 18px;
+    text-align: center;
+}
+
+body.app-mode #player.app-mode .track-name {
+    font-size: 24px;
+    line-height: 1.35;
+}
+
+body.app-mode #player.app-mode .track-sub {
+    margin-top: 7px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+body.app-mode #player.app-mode .progress-wrapper {
+    margin-top: 24px;
+}
+
+body.app-mode #player.app-mode .controls {
+    margin-top: 24px;
+    gap: 16px;
+    justify-content: center;
+}
+
+body.app-mode #player.app-mode .btn-main {
+    width: 62px;
+    height: 62px;
+}
+
+body.app-mode #player.app-mode .playlist-popup {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-height: 62vh;
+    max-height: 62dvh;
+    border-radius: 24px 24px 0 0;
+    z-index: 2600;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ---------- 小屏压缩 ---------- */
+
+@media (max-height: 700px) {
+    .home-page-inner {
+        padding-top: calc(env(safe-area-inset-top, 0px) + 14px);
+    }
+
+    .home-page-head {
+        margin-bottom: 12px;
+    }
+
+    .home-anniversary-card {
+        min-height: 190px;
+        margin-bottom: 16px;
+        padding-top: 15px;
+        padding-bottom: 14px;
+    }
+
+    .home-app-grid {
+        gap: 12px 10px;
+    }
+
+    .home-app-icon-art {
+        width: 56px;
+        height: 56px;
+        border-radius: 17px;
+        font-size: 22px;
+    }
+
+    .home-dock {
+        padding-top: 7px;
+        padding-bottom: calc(7px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media (max-width: 340px) {
+    :root {
+        --home-page-padding: 17px;
+    }
+
+    .home-app-icon-art {
+        width: 54px;
+        height: 54px;
+        font-size: 21px;
+    }
+
+    .home-app-icon-name {
+        font-size: 10px;
+    }
+
+    .home-dock {
+        margin-left: 10px;
+        margin-right: 10px;
+    }
+
+    .home-dock-btn {
+        font-size: 8px;
+    }
+}
